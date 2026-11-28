@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Каталог витаминов</title>
+  <meta name="description" content="Каталог витаминов и минералов с описаниями: назначение, функции, источники в питании и как принимать.">
+  <meta name="theme-color" content="#0f8a6e">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=12">
+</head>
+<body>
+  <a class="skip-link" href="#results">Перейти к товарам</a>
+
+  <!-- Шапка -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="./" aria-label="Каталог витаминов — на главную">
+        <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><g transform="rotate(-45 16 16)"><rect x="9" y="2.5" width="14" height="27" rx="7" fill="#e3f4ef" stroke="#0f8a6e" stroke-width="2"/><path d="M9 16v6.5a7 7 0 0 0 14 0V16z" fill="#0f8a6e"/><rect x="12.2" y="6.5" width="2.6" height="6" rx="1.3" fill="#fff"/></g></svg></span>
+        <span class="logo-text">Каталог витаминов</span>
+      </a>
+      <nav class="header-nav" aria-label="Врач и связь">
+        <a class="doctor-chip" href="doctor.html" aria-label="О враче: Даненбаева Мадина Маратовна, врач-педиатр">
+          <img src="images/doctor-madina.webp" width="40" height="40" alt="">
+          <span>Мадина Маратовна<small>Врач-педиатр</small></span>
+        </a>
+        <a class="header-wa" href="https://wa.me/77019361991" target="_blank" rel="noopener" aria-label="Написать в WhatsApp" title="Написать в WhatsApp">
+          <svg class="ico-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>
+          <span>WhatsApp</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Липкая панель: поиск, сортировка, кнопка фильтров на телефоне -->
+  <div class="topbar" id="topbar">
+    <div class="container topbar-inner">
+      <div class="search">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <label for="search" class="visually-hidden">Поиск по названию</label>
+        <input id="search" type="search" placeholder="Поиск: цинк, D3, магний…" autocomplete="off" enterkeyhint="search">
+        <kbd class="search-hint" aria-hidden="true">/</kbd>
+      </div>
+
+      <button type="button" class="btn btn-filters" id="open-filters" aria-controls="filters" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        Фильтры
+        <span class="btn-badge" id="filters-badge" hidden>0</span>
+      </button>
+
+      <label for="sort" class="visually-hidden">Сортировка</label>
+      <select id="sort" class="select">
+        <option value="featured">Сначала популярные</option>
+        <option value="name-asc">Название: А → Я</option>
+        <option value="name-desc">Название: Я → А</option>
+        <option value="price-asc">Сначала дешевле</option>
+        <option value="price-desc">Сначала дороже</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="container layout">
+    <!-- Фильтры: колонка слева на компьютере, выезжающая панель на телефоне -->
+    <aside class="filters" id="filters" aria-label="Фильтры" aria-modal="false">
+      <div class="filters-head">
+        <h2>Фильтры</h2>
+        <button type="button" class="icon-btn" id="collapse-filters" aria-label="Скрыть панель фильтров" title="Скрыть панель">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="close-filters" aria-label="Закрыть фильтры">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="filters-body">
+        <fieldset class="facet" data-facet="audience">
+          <legend>Для кого</legend>
+          <div class="facet-options"></div>
+        </fieldset>
+
+        <fieldset class="facet" data-facet="category">
+          <legend>Категория</legend>
+          <div class="facet-options"></div>
+        </fieldset>
+
+        <fieldset class="facet" data-facet="purpose">
+          <legend>Назначение</legend>
+          <div class="facet-options"></div>
+        </fieldset>
+
+        <fieldset class="facet" data-facet="brand">
+          <legend>Производитель</legend>
+          <div class="facet-options"></div>
+          <button type="button" class="link-btn facet-more" hidden></button>
+        </fieldset>
+      </div>
+
+      <div class="filters-foot">
+        <button type="button" class="btn btn-ghost" data-action="reset">Сбросить</button>
+        <button type="button" class="btn btn-primary" id="apply-filters">Показать</button>
+      </div>
+    </aside>
+    <!-- Ручка: потяните, чтобы изменить ширину панели фильтров -->
+    <div class="resizer" id="resizer" role="separator" tabindex="0"
+         aria-orientation="vertical" aria-controls="filters"
+         aria-label="Ширина панели фильтров. Стрелки влево и вправо меняют ширину"
+         aria-valuemin="200" aria-valuemax="440" aria-valuenow="260"
+         title="Потяните, чтобы изменить ширину. Двойной клик — исходная ширина"></div>
+    <div class="filters-backdrop" id="filters-backdrop" hidden></div>
+
+    <!-- Результаты -->
+    <main class="results" id="results" tabindex="-1">
+      <div class="results-head">
+        <p class="counter" id="counter" aria-live="polite">Найдено: 0</p>
+        <ul class="active-chips" id="active-chips" aria-label="Выбранные фильтры"></ul>
+      </div>
+
+      <ul class="grid" id="grid"></ul>
+
+      <div class="empty" id="empty" hidden>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="28" cy="28" r="16"/><path d="m40 40 12 12"/><path d="M22 28h12"/></svg>
+        <p class="empty-title">Ничего не найдено</p>
+        <p>Попробуйте изменить запрос или убрать часть фильтров.</p>
+        <button type="button" class="btn btn-primary" data-action="reset">Сбросить фильтры</button>
+      </div>
+
+      <p class="load-error" id="load-error" hidden>
+        Не удалось загрузить каталог. Если вы открыли файл напрямую с компьютера, запустите локальный сервер (см. README).
+      </p>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <nav class="footer-links" aria-label="Контакты">
+        <a href="https://wa.me/77019361991" target="_blank" rel="noopener">WhatsApp: +7 701 936 19 91</a>
+        <a href="https://www.instagram.com/pediatr_danenbaeva_vitamins/" target="_blank" rel="noopener">@pediatr_danenbaeva_vitamins</a>
+        <a href="https://www.instagram.com/pediatr_danenbaeva/" target="_blank" rel="noopener">@pediatr_danenbaeva</a>
+      </nav>
+      <p>Информация носит ознакомительный характер и не заменяет консультацию специалиста.</p>
+    </div>
+  </footer>
+
+  <!-- Окно с описанием товара -->
+  <dialog class="modal" id="modal" aria-labelledby="modal-title">
+    <div class="modal-inner">
+      <div class="modal-toolbar">
+        <button type="button" class="icon-btn" id="modal-prev" aria-label="Предыдущий товар">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span class="modal-pos" id="modal-pos"></span>
+        <button type="button" class="icon-btn" id="modal-next" aria-label="Следующий товар">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button type="button" class="icon-btn modal-close" id="modal-close" aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-media">
+        <img id="modal-img" src="" alt="">
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-brand" id="modal-brand"></p>
+        <h2 class="modal-title" id="modal-title"></h2>
+        <p class="modal-price price" id="modal-price"></p>
+        <p class="modal-short" id="modal-short"></p>
+        <div class="modal-tags" id="modal-tags"></div>
+
+        <section class="modal-section">
+          <h3>Форма выпуска</h3>
+          <p id="modal-form"></p>
+        </section>
+
+        <section class="modal-section">
+          <h3>Основные функции</h3>
+          <ul class="modal-list" id="modal-functions"></ul>
+        </section>
+
+        <section class="modal-section">
+          <h3>Источники в питании</h3>
+          <p id="modal-sources"></p>
+        </section>
+
+        <section class="modal-section">
+          <h3>Как принимать</h3>
+          <p id="modal-usage"></p>
+        </section>
+
+        <div class="modal-warning" role="note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18v.01"/></svg>
+          <div>
+            <strong>Предупреждение</strong>
+            <p id="modal-warning"></p>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-ghost btn-share" id="modal-share">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+          <span>Скопировать ссылку на товар</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="script.js?v=12"></script>
+</body>
+</html>
