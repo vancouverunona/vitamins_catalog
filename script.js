@@ -662,16 +662,6 @@
     else trapFocus(modal, e);
   });
 
-  // Свайп влево/вправо по фото на телефоне — следующий/предыдущий товар
-  let touchX = null;
-  const media = modal.querySelector('.modal-media');
-  media.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
-  media.addEventListener('touchend', (e) => {
-    if (touchX === null) return;
-    const dx = e.changedTouches[0].clientX - touchX;
-    touchX = null;
-    if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
-  });
 
   $('modal-close').addEventListener('click', closeModal);
   $('modal-prev').addEventListener('click', () => step(-1));
