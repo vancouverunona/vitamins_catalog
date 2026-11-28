@@ -10,6 +10,7 @@
   'use strict';
 
   // ---------- Настройки ----------
+  const WHATSAPP = '77019361991'; // номер для кнопки «Заказать в WhatsApp», без + и пробелов
   const CURRENCY = '₸';
   const PLACEHOLDER = 'images/placeholder.svg';
   const BRANDS_VISIBLE = 6; // сколько производителей показывать до «Показать все»
@@ -58,6 +59,7 @@
   const FACET_KEYS = Object.keys(FACETS);
 
   // ---------- Состояние ----------
+  let lastSearch = location.search; // последний адрес фильтров — чтобы «назад» не перерисовывал список зря
   const state = {
     query: '',
     sort: DEFAULT_SORT,
@@ -387,6 +389,7 @@
     const url = `${location.pathname}${search ? `?${search}` : ''}${location.hash}`;
     if (url === `${location.pathname}${location.search}${location.hash}`) return;
     history[push ? 'pushState' : 'replaceState'](null, '', url);
+    lastSearch = location.search;
   }
 
   function readUrl() {
@@ -580,17 +583,33 @@
     $('modal-prev').disabled = !inList || currentIndex === 0;
     $('modal-next').disabled = !inList || currentIndex === visible.length - 1;
 
-    $('modal-share').querySelector('span').textContent = 'Скопировать ссылку на товар';
+    $('modal-share').querySelector('span').textContent = 'Скопировать ссылку';
+
+    // Кнопка заказа: в WhatsApp сразу подставляется название товара и ссылка на него
+    const productUrl = `${location.origin}${location.pathname}#${encodeURIComponent(item.id)}`;
+    const text = `Здравствуйте! Интересует: ${item.brand ? item.brand + ' — ' : ''}${item.name}\n${productUrl}`;
+    $('modal-order').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
     modal.scrollTop = 0;
 
     history.replaceState(null, '', `${location.pathname}${location.search}#${encodeURIComponent(item.id)}`);
     document.title = `${item.name} — Каталог витаминов`;
   }
 
-  function openModal(item, trigger) {
+  // Открытие товара добавляет запись в историю браузера,
+  // поэтому кнопка «назад» (стрелка в браузере, жест на телефоне) закрывает окно
+  let modalInHistory = false;
+  let closingByHistory = false;
+
+  function openModal(item, trigger, fromHistory) {
     currentIndex = visible.indexOf(item);
     if (!modal.open) {
       lastFocused = trigger || document.activeElement;
+      if (!fromHistory) {
+        history.pushState({ modal: true }, '', `${location.pathname}${location.search}#${encodeURIComponent(item.id)}`);
+        modalInHistory = true;
+      } else {
+        modalInHistory = !!(history.state && history.state.modal);
+      }
       fillModal(item);
       modal.showModal(); // остальная страница становится недоступной, Esc закрывает окно
       document.body.classList.add('modal-open');
@@ -612,7 +631,14 @@
   modal.addEventListener('close', () => {
     document.body.classList.remove('modal-open');
     document.title = 'Каталог витаминов';
-    history.replaceState(null, '', `${location.pathname}${location.search}`);
+    if (closingByHistory) {
+      closingByHistory = false; // адрес уже поменял сам браузер
+    } else if (modalInHistory) {
+      history.back(); // закрыли крестиком — убираем запись, чтобы «назад» не открыл окно снова
+    } else {
+      history.replaceState(null, '', `${location.pathname}${location.search}`);
+    }
+    modalInHistory = false;
 
     // Возвращаем фокус на карточку открытого товара (даже если листали стрелками)
     const item = visible[currentIndex];
@@ -654,10 +680,10 @@
   $('modal-share').addEventListener('click', async () => {
     const label = $('modal-share').querySelector('span');
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(`${location.origin}${location.pathname}${location.hash}`);
       label.textContent = 'Ссылка скопирована ✓';
     } catch (err) {
-      label.textContent = 'Не удалось скопировать — скопируйте адрес из строки браузера';
+      label.textContent = 'Не удалось скопировать';
     }
   });
 
@@ -666,7 +692,7 @@
     const id = decodeURIComponent(location.hash.slice(1));
     if (!id) return;
     const item = items.find((v) => v.id === id);
-    if (item) openModal(item);
+    if (item) openModal(item, null, true);
   }
 
   // ---------- Обработчики ----------
@@ -749,12 +775,15 @@
 
   // Кнопки «назад/вперёд» браузера восстанавливают фильтры
   window.addEventListener('popstate', () => {
-    readUrl();
-    update();
+    // Перерисовываем список, только если поменялись фильтры, а не просто закрылось окно
+    if (location.search !== lastSearch) {
+      lastSearch = location.search;
+      readUrl();
+      update();
+    }
     if (location.hash) openFromHash();
-    else closeModal();
+    else if (modal.open) { closingByHistory = true; closeModal(); }
   });
-  window.addEventListener('hashchange', openFromHash);
 
   // Тень у липкой панели, когда страница прокручена
   const topbar = $('topbar');
