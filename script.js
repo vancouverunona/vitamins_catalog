@@ -152,6 +152,68 @@
     };
   }
 
+  // ---------- Картинки карточек ----------
+  // Для карточек есть уменьшенные копии в images/thumbs/ (400×500) — телефон берёт их,
+  // компьютер с чёткими экранами — полные 640×800.
+  // Встроенная «ленивая» загрузка (loading="lazy") на iPhone иногда не срабатывает,
+  // поэтому подгружаем картинки сами, когда карточка подходит к экрану.
+  const CARD_SIZES = '(max-width: 639px) 34vw, (max-width: 1179px) 31vw, 300px';
+  const EAGER_CARDS = 9; // первые карточки грузим сразу
+
+  function thumbOf(src) {
+    return src.replace(/^images\/([^/]+)$/, 'images/thumbs/$1');
+  }
+
+  function loadCardImage(img) {
+    const src = img.dataset.src;
+    if (!src) return;
+    delete img.dataset.src;
+    if (src === PLACEHOLDER) { img.src = src; return; }
+    img.onerror = () => {
+      // Нет уменьшенной копии — пробуем полную картинку, потом заглушку
+      img.onerror = () => { img.onerror = null; img.removeAttribute('srcset'); img.src = PLACEHOLDER; };
+      img.removeAttribute('srcset');
+      img.src = src;
+    };
+    img.sizes = CARD_SIZES;
+    img.srcset = `${thumbOf(src)} 400w, ${src} 640w`;
+    img.src = src;
+  }
+
+  // Ждущие загрузки картинки. При прокрутке грузим все, что выше нижнего края экрана
+  // плюс запас, — в том числе те, мимо которых быстро пролистали.
+  const pendingImages = new Set();
+  let checkQueued = false;
+
+  function checkPendingImages() {
+    checkQueued = false;
+    const limit = window.innerHeight + 800;
+    pendingImages.forEach((img) => {
+      if (!img.isConnected) { pendingImages.delete(img); return; }
+      if (img.getBoundingClientRect().top < limit) {
+        pendingImages.delete(img);
+        loadCardImage(img);
+      }
+    });
+  }
+
+  function queueImageCheck() {
+    if (checkQueued || !pendingImages.size) return;
+    checkQueued = true;
+    requestAnimationFrame(checkPendingImages);
+  }
+
+  window.addEventListener('scroll', queueImageCheck, { passive: true });
+  window.addEventListener('resize', queueImageCheck);
+  // Запасной вариант: раз в секунду проверяем, не осталось ли незагруженных на экране
+  setInterval(queueImageCheck, 1000);
+
+  function setupCardImage(img, item, index) {
+    img.dataset.src = item.image || PLACEHOLDER;
+    if (index < EAGER_CARDS) loadCardImage(img);
+    else pendingImages.add(img);
+  }
+
   function categoryBadge(category) {
     const badge = el('span', 'badge', category);
     if (CATEGORY_COLORS[category]) badge.style.background = CATEGORY_COLORS[category];
@@ -324,13 +386,11 @@
 
     const media = el('div', 'card-media');
     const img = el('img');
-    img.src = item.image || PLACEHOLDER;
     img.alt = item.brand ? `${item.name}, ${item.brand}` : item.name;
-    img.loading = 'lazy';
     img.decoding = 'async';
     img.width = 640;
     img.height = 800;
-    withFallback(img);
+    setupCardImage(img, item, index);
     media.appendChild(img);
 
     const body = el('div', 'card-body');
@@ -353,8 +413,10 @@
   function renderGrid() {
     const q = normalize(state.query);
     visible = items.filter((item) => matchesQuery(item, q) && matchesFacets(item)).sort(compare);
+    pendingImages.clear();
 
     grid.replaceChildren(...visible.map(createCard));
+    queueImageCheck();
 
     counter.textContent = `Найдено: ${visible.length}`;
     emptyBox.hidden = visible.length > 0;
