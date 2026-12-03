@@ -1122,3 +1122,9 @@ svg.ico-fill { fill: currentColor !important; stroke: none !important; }
 }
 .footer-links a { color: var(--accent-dark); font-weight: 600; text-decoration: none; }
 .footer-links a:hover { text-decoration: underline; }
+
+/* Плашки на странице врача: на телефоне третья — на всю ширину, без «дырки» */
+@media (max-width: 560px) {
+  .doctor-stats { grid-template-columns: 1fr 1fr; }
+  .doctor-stats li:nth-child(3) { grid-column: 1 / -1; }
+}
