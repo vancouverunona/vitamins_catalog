@@ -650,7 +650,14 @@
 
     const list = $('modal-functions');
     const functions = item.functions || [];
-    list.replaceChildren(...functions.map((f) => el('li', '', f)));
+    // «Компонент — польза»: название компонента выделяем жирным
+    list.replaceChildren(...functions.map((f) => {
+      const li = el('li', '', '');
+      const i = f.indexOf(' — ');
+      if (i > 0) li.append(el('strong', '', f.slice(0, i)), f.slice(i));
+      else li.textContent = f;
+      return li;
+    }));
     list.closest('.modal-section').hidden = functions.length === 0;
 
     // Позиция и стрелки (листаем в пределах найденных товаров)
