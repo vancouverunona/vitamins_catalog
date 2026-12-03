@@ -626,18 +626,19 @@
 
     // Текстовые блоки: если поле не заполнено, блок скрывается целиком
     setText('modal-short', item.short);
-    setText('modal-form', item.form);
     setText('modal-usage', item.usage);
 
     // Характеристики: показываем только заполненные строки
     const specs = $('modal-specs');
     const rows = [
-      ['Состав', item.composition],
+      ['Форма', item.form],
+      ['Количество', item.amount],
+      ['Состав и дозировка', item.composition],
       ['Возраст', item.age],
       ['Вкус', item.flavor],
       ['Происхождение', item.origin]
     ].filter(([, v]) => v && String(v).trim());
-    specs.replaceChildren(...rows.flatMap(([k, v]) => [el('dt', '', k), el('dd', '', String(v).trim())]));
+    specs.replaceChildren(...rows.flatMap(([k, v]) => [el('dt', '', k), el('dd', '', capitalize(String(v).trim()))]));
     specs.hidden = rows.length === 0;
     $('modal-warning').textContent = item.warning || 'Перед приёмом проконсультируйтесь со специалистом.';
 

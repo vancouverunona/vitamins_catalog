@@ -1161,3 +1161,8 @@ svg.ico-fill { fill: currentColor !important; stroke: none !important; }
 }
 .modal-specs dt { color: var(--muted); }
 .modal-specs dd { margin: 0; font-weight: 550; }
+@media (max-width: 420px) {
+  .modal-specs { grid-template-columns: 1fr; gap: 0; }
+  .modal-specs dt { font-size: 13px; margin-top: 6px; }
+  .modal-specs dt:first-child { margin-top: 0; }
+}
