@@ -54,6 +54,7 @@
     audience: { param: 'for', values: (item) => item.audience || [], order: AUDIENCE_ORDER, label: (v) => v },
     category: { param: 'cat', values: (item) => (item.category ? [item.category] : []), order: CATEGORY_ORDER, label: (v) => v },
     purpose: { param: 'use', values: (item) => item.purposes || [], order: PURPOSE_ORDER, label: capitalize },
+    origin: { param: 'from', values: (item) => (item.origin ? [item.origin] : []), order: ['США (iHerb)', 'Турция', 'Корея'], label: (v) => v },
     brand: { param: 'brand', values: (item) => (item.brand ? [item.brand] : []), order: [], label: (v) => v }
   };
   const FACET_KEYS = Object.keys(FACETS);
@@ -63,7 +64,7 @@
   const state = {
     query: '',
     sort: DEFAULT_SORT,
-    selected: { audience: new Set(), category: new Set(), purpose: new Set(), brand: new Set() }
+    selected: { audience: new Set(), category: new Set(), purpose: new Set(), origin: new Set(), brand: new Set() }
   };
   let items = [];
   let visible = [];          // товары после фильтрации, в порядке сортировки
@@ -254,6 +255,8 @@
       const fa = a.featured || Infinity;
       const fb = b.featured || Infinity;
       if (fa !== fb) return fa - fb;
+      // затем хиты, затем остальные
+      if (!!a.hit !== !!b.hit) return a.hit ? -1 : 1;
     }
     return state.sort === 'name-desc' ? -byName : byName;
   }
@@ -392,6 +395,7 @@
     img.height = 800;
     setupCardImage(img, item, index);
     media.appendChild(img);
+    if (item.hit) media.appendChild(el('span', 'hit-badge', 'Хит'));
 
     const body = el('div', 'card-body');
     if (item.brand) body.appendChild(el('span', 'card-brand', item.brand));
@@ -623,12 +627,23 @@
     // Текстовые блоки: если поле не заполнено, блок скрывается целиком
     setText('modal-short', item.short);
     setText('modal-form', item.form);
-    setText('modal-sources', item.sources);
     setText('modal-usage', item.usage);
+
+    // Характеристики: показываем только заполненные строки
+    const specs = $('modal-specs');
+    const rows = [
+      ['Состав', item.composition],
+      ['Возраст', item.age],
+      ['Вкус', item.flavor],
+      ['Происхождение', item.origin]
+    ].filter(([, v]) => v && String(v).trim());
+    specs.replaceChildren(...rows.flatMap(([k, v]) => [el('dt', '', k), el('dd', '', String(v).trim())]));
+    specs.hidden = rows.length === 0;
     $('modal-warning').textContent = item.warning || 'Перед приёмом проконсультируйтесь со специалистом.';
 
     const tags = $('modal-tags');
     tags.replaceChildren();
+    if (item.hit) tags.appendChild(el('span', 'badge badge--hit', 'Хит'));
     if (item.category) tags.appendChild(categoryBadge(item.category));
     (item.audience || []).forEach((a) => tags.appendChild(el('span', 'badge badge--outline', a)));
     (item.purposes || []).forEach((p) => tags.appendChild(el('span', 'badge badge--outline', capitalize(p))));

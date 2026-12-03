@@ -568,7 +568,7 @@ svg { flex: none; }
   box-shadow: var(--shadow-hover);
 }
 /* Формат 4:5 — как у фото товаров в магазинах; квадратные картинки встают по центру */
-.card-media { aspect-ratio: 4 / 5; background: #fff; overflow: hidden; display: grid; place-items: center; }
+.card-media { position: relative; aspect-ratio: 4 / 5; background: #fff; overflow: hidden; display: grid; place-items: center; }
 .card-media img {
   width: 100%;
   height: 100%;
@@ -1128,3 +1128,36 @@ svg.ico-fill { fill: currentColor !important; stroke: none !important; }
   .doctor-stats { grid-template-columns: 1fr 1fr; }
   .doctor-stats li:nth-child(3) { grid-column: 1 / -1; }
 }
+
+/* ---------- Метка «Хит» ---------- */
+.hit-badge {
+  position: absolute;
+  top: 10px; left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e8572a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  box-shadow: 0 2px 6px rgba(232, 87, 42, .35);
+  pointer-events: none;
+}
+@media (max-width: 639px) {
+  .hit-badge { top: 6px; left: 6px; padding: 2px 7px; font-size: 10.5px; }
+}
+.badge--hit { background: #e8572a; color: #fff; }
+
+/* ---------- Характеристики в окне товара ---------- */
+.modal-specs {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  background: var(--bg);
+  border-radius: 12px;
+  font-size: 15px;
+}
+.modal-specs dt { color: var(--muted); }
+.modal-specs dd { margin: 0; font-weight: 550; }
