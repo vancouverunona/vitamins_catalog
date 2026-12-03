@@ -626,7 +626,6 @@
 
     // Текстовые блоки: если поле не заполнено, блок скрывается целиком
     setText('modal-short', item.short);
-    setText('modal-usage', item.usage);
 
     // Характеристики: показываем только заполненные строки
     const specs = $('modal-specs');
@@ -634,9 +633,8 @@
       ['Форма', item.form],
       ['Количество', item.amount],
       ['Состав и дозировка', item.composition],
-      ['Возраст', item.age],
       ['Вкус', item.flavor],
-      ['Происхождение', item.origin]
+      ['Производитель', item.brand]
     ].filter(([, v]) => v && String(v).trim());
     specs.replaceChildren(...rows.flatMap(([k, v]) => [el('dt', '', k), el('dd', '', capitalize(String(v).trim()))]));
     specs.hidden = rows.length === 0;
